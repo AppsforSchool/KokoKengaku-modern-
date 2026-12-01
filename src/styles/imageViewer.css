@@ -1,0 +1,78 @@
+/* ★ 画像ビューアー（【SPAで追加した機能】メッセージの画像をタップすると、画面いっぱいに表示。拡大・縮小ができる）のスタイル。
+   既存のCSSは、無改変で持つ決まりなので、追加分は、このファイルに分けた（新旧UI共通。ページの枠 .ui-page の中だけに効く）。
+   ・z-index は、モーダル（1000）より上、ダイアログ（10000）より下。 */
+.ui-page .image-viewer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5000;
+  background-color: rgba(0, 0, 0, 0.92);
+  overscroll-behavior: contain;
+}
+.ui-page .image-viewer .image-viewer-stage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none; /* ピンチ・ドラッグを、ブラウザの動き（ページの拡大・スクロール）に、取られないようにする */
+  user-select: none;
+  -webkit-user-select: none;
+}
+.ui-page .image-viewer .image-viewer-img {
+  display: block;
+  width: 100%;  /* 枠は、画面いっぱい。中の画像は、縦横比のまま、収まるように表示される（小さい画像は、拡大される） */
+  height: 100%;
+  object-fit: contain;
+  transform-origin: center center;
+  will-change: transform;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none; /* タップ・ドラッグは、背景の枠（stage）で受ける。見えている画像の範囲は、計算で判定する */
+}
+.ui-page .image-viewer .image-viewer-img.is-animating {
+  transition: transform 0.2s ease;
+}
+.ui-page .image-viewer .image-viewer-close,
+.ui-page .image-viewer .image-viewer-controls button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #fff;
+  font-family: "BIZ UDGothic", sans-serif;
+  font-size: 1.7rem;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ui-page .image-viewer .image-viewer-close:hover,
+.ui-page .image-viewer .image-viewer-controls button:hover {
+  background-color: rgba(255, 255, 255, 0.3);
+}
+.ui-page .image-viewer .image-viewer-close {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: calc(env(safe-area-inset-right, 0px) + 12px);
+}
+.ui-page .image-viewer .image-viewer-controls {
+  position: absolute;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  transform: translateX(-50%);
+  display: flex;
+  gap: 14px;
+}

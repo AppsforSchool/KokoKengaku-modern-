@@ -25,6 +25,8 @@ interface Props {
 	onEdit: (view: MessageView) => void
 	onForward: (view: MessageView) => void
 	onToggleSelect: (messageId: string, checked: boolean) => void
+	/** 画像をタップしたとき：画像ビューアー（画面いっぱいに表示）を開く。 */
+	onOpenImage: (src: string) => void
 }
 
 /** 未読区切り線（既存の buildUnreadDivider と同じ構造）。 */
@@ -39,7 +41,7 @@ function UnreadDivider() {
 }
 
 /** 送信された画像。実際の画像の縦横比が分かったら、枠の縦横比をそれに合わせる（既存の load の処理と同じ）。 */
-function MessageImage({ src }: { src: string }) {
+function MessageImage({ src, onOpen }: { src: string; onOpen: (src: string) => void }) {
 	const ref = useRef<HTMLImageElement>(null)
 	const [ratio, setRatio] = useState<string | null>(null)
 
@@ -56,15 +58,16 @@ function MessageImage({ src }: { src: string }) {
 		<img
 			ref={ref}
 			className={'message-image' + (ratio ? ' loaded' : '')}
-			style={ratio ? { aspectRatio: ratio } : undefined}
 			src={src}
 			alt="送信された画像"
+			style={{ ...(ratio ? { aspectRatio: ratio } : {}), cursor: 'zoom-in' }}
+			onClick={() => onOpen(src)}
 			onLoad={(e) => applyNaturalSize(e.currentTarget)}
 		/>
 	)
 }
 
-function MessageItemBase({ view, showUnreadDivider, onOpenProfile, onOpenReadBy, onStartReply, onJump, myUserId, onVotePoll, onOpenPollVoters, meIsAdmin, selected, onEdit, onForward, onToggleSelect }: Props) {
+function MessageItemBase({ view, showUnreadDivider, onOpenProfile, onOpenReadBy, onStartReply, onJump, myUserId, onVotePoll, onOpenPollVoters, meIsAdmin, selected, onEdit, onForward, onToggleSelect, onOpenImage }: Props) {
 	const replyIcon = (
 		<span className="reply-action" title="返信" onClick={() => onStartReply(view.id, view.senderName)}>
 			{REPLY_MARK}
@@ -152,7 +155,7 @@ function MessageItemBase({ view, showUnreadDivider, onOpenProfile, onOpenReadBy,
 						)}
 
 						{/* 画像は吹き出しの外に、その下にテキストがあれば吹き出しで表示する */}
-						{view.imageUrl && <MessageImage src={view.imageUrl} />}
+						{view.imageUrl && <MessageImage src={view.imageUrl} onOpen={onOpenImage} />}
 
 						{/* テキスト本文＋返信矢印を横並びに配置する */}
 						{view.hasText && (

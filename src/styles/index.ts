@@ -12,6 +12,7 @@ import './new/app.css'
 import './old/app.css'
 import './new/talk.css'
 import './old/talk.css'
+import './imageViewer.css' // 【SPAで追加した機能】画像ビューアー（画面いっぱいに表示。拡大・縮小）
 import './pollMulti.css' // 【SPAで追加した機能】アンケートの複数選択（既存のCSSは、無改変のため、分けてある）
 import './uiSwitch.css'
 import './new/dialog.css'

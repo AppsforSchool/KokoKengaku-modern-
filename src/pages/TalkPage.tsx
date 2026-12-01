@@ -10,6 +10,7 @@ import { AddMemberModal } from '../features/talk/AddMemberModal'
 import { EditMessageModal, type EditTarget } from '../features/talk/EditMessageModal'
 import { ForwardModal, type ForwardTarget } from '../features/talk/ForwardModal'
 import { ImageSendModal } from '../features/talk/ImageSendModal'
+import { ImageViewer } from '../features/talk/ImageViewer'
 import { MemberModal } from '../features/talk/MemberModal'
 import { PollCreateModal } from '../features/talk/PollCreateModal'
 import { PollVotersModal, type PollVotersTarget } from '../features/talk/PollVotersModal'
@@ -71,6 +72,7 @@ export default function TalkPage({ talkId }: { talkId: string }) {
 	const [replyTo, setReplyTo] = useState<{ id: string; name: string } | null>(null) // 返信先
 	const replyToIdRef = useRef<string | null>(null) // 送信の処理が「いま」の返信先を読むための控え（既存の replyToId）
 	const [imageModalOpen, setImageModalOpen] = useState(false)
+	const [viewerSrc, setViewerSrc] = useState<string | null>(null) // 画像ビューアーで表示中の画像
 	const [pollModalOpen, setPollModalOpen] = useState(false)
 	const [pollVotersTarget, setPollVotersTarget] = useState<PollVotersTarget | null>(null)
 	const pollVotersToken = useRef(0)
@@ -558,6 +560,7 @@ export default function TalkPage({ talkId }: { talkId: string }) {
 			<EditMessageModal target={editTarget} meIsAdmin={meIsAdmin} onClose={() => setEditTarget(null)} onSave={handleEditSave} onDelete={handleEditDelete} />
 			<ForwardModal talkId={talkId} target={forwardTarget} onClose={() => setForwardTarget(null)} onForward={handleForwardToRoom} />
 
+			<ImageViewer src={viewerSrc} onClose={() => setViewerSrc(null)} />
 			<ImageSendModal open={imageModalOpen} onClose={() => setImageModalOpen(false)} onSend={handleSendImage} />
 
 			<PollCreateModal open={pollModalOpen} onClose={() => setPollModalOpen(false)} onSubmit={handleSendPoll} />
@@ -711,6 +714,7 @@ export default function TalkPage({ talkId }: { talkId: string }) {
 										onEdit={openEdit}
 										onForward={openForwardFromView}
 										onToggleSelect={toggleSelect}
+										onOpenImage={setViewerSrc}
 									/>
 								))}
 							</div>

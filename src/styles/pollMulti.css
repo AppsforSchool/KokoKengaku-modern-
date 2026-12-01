@@ -12,7 +12,7 @@
   flex-shrink: 0;
   margin: 0;
   padding: 2px; /* 枠と、内側の四角の間の余白 */
-  border: 2px solid #767676; /* 選ぶ前は、ラジオボタンと同じく、グレーの枠 */
+  border: 1.33px solid #767676; /* 枠の太さは、ラジオボタンと同じ（実測：1.33px）。選ぶ前は、ラジオボタンと同じく、グレーの枠 */
   border-radius: 3px;
   background-color: transparent;
   background-clip: content-box; /* 塗りつぶしは、余白の内側（content）だけ */
