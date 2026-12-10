@@ -315,11 +315,16 @@ export function ImageViewer({ src, onClose }: Props) {
 				&times;
 			</button>
 			<div className="image-viewer-controls">
+				{/* 「−」「＋」は、文字（フォント）ではなく、線で描く（文字の「+」は、縦棒が長く見えるため。縦横の長さを、同じにする） */}
 				<button id="image-viewer-zoom-out" type="button" aria-label="縮小" onClick={() => zoomBy(1 / BUTTON_STEP)}>
-					&minus;
+					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+						<path d="M5 12h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+					</svg>
 				</button>
 				<button id="image-viewer-zoom-in" type="button" aria-label="拡大" onClick={() => zoomBy(BUTTON_STEP)}>
-					+
+					<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+						<path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+					</svg>
 				</button>
 			</div>
 		</div>
