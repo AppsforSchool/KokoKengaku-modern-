@@ -2,6 +2,7 @@ import { Route, Routes, useParams } from 'react-router-dom'
 import { RequireAuth } from './auth/RequireAuth'
 import { useViewAs } from './features/viewAs/ViewAsProvider'
 import { PerfRouteWatcher } from './components/PerfRouteWatcher'
+import { useNoticeAlerts } from './lib/notices'
 import LoginPage from './pages/LoginPage'
 import RoomListPage from './pages/RoomListPage'
 import TalkPage from './pages/TalkPage'
@@ -24,6 +25,8 @@ function RoomListRoute() {
 //   index.html → #/login（ログインしていれば #/ へ）  /  app.html → #/  /  talk.html?id=ID → #/talk/ID
 //   旧URLは、public/ の小さなリダイレクト用ファイルが、新しいルートに変換する。
 export default function App() {
+	// 【SPAで追加】お知らせ：ログイン中、開いたとき・画面に戻ったとき・5分おきに確認して、未読があれば、アラートで一度だけ出す
+	useNoticeAlerts()
 	return (
 		<>
 			<PerfRouteWatcher />

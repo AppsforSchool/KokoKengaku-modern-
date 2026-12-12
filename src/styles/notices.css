@@ -1,0 +1,169 @@
+/* ★ お知らせ（【SPAで追加した機能】）のスタイル。
+   既存のCSSは、無改変で持つ決まりなので、追加分は、このファイルに分けた（新旧UI・全ページ共通。ページの枠 .ui-page の中だけに効く）。
+   モーダルの枠は、既存の .modal-overlay / .modal-content / .modal-header をそのまま使い、中身の部品だけを、ここで整える。 */
+
+/* 共通のダイアログ（#app-dialog-modal、z-index 10000）が、お知らせの画面の「上」に出るように、こちらは少し下げる
+   （送信の確認・削除の確認を、お知らせの画面から出すため） */
+.ui-page .modal-overlay.notice-modal {
+  z-index: 9990;
+}
+.ui-page .modal-overlay.notice-modal .modal-content {
+  max-width: 520px;
+  text-align: left;
+}
+.ui-page .notice-modal-body {
+  font-family: "BIZ UDGothic", sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+}
+.ui-page .notice-modal-body p {
+  margin: 0.3rem 0;
+}
+
+.ui-page .notice-muted {
+  color: #667;
+  font-size: 0.78rem;
+}
+.ui-page .notice-error {
+  color: #c0392b;
+  font-size: 0.85rem;
+}
+
+/* ---- 履歴・送信済みの1件 ---- */
+.ui-page .notice-row {
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+.ui-page .notice-row:last-child {
+  border-bottom: none;
+}
+.ui-page .notice-row-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+}
+.ui-page .notice-row-title {
+  font-weight: 700;
+  word-break: break-word;
+}
+.ui-page .notice-row-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* ---- 入力 ---- */
+.ui-page .notice-field {
+  display: block;
+  margin: 0 0 0.9rem;
+}
+.ui-page .notice-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-weight: 700;
+  font-size: 0.82rem;
+}
+.ui-page .notice-modal-body input[type="text"],
+.ui-page .notice-modal-body textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.5rem 0.6rem;
+  font-family: "BIZ UDGothic", sans-serif;
+  font-size: 0.95rem;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  border-radius: 8px;
+  background-color: #fff;
+  color: #222;
+}
+.ui-page .notice-modal-body textarea {
+  resize: vertical;
+}
+.ui-page .notice-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.4rem 0;
+  cursor: pointer;
+}
+.ui-page .notice-check input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+
+/* ---- 宛先の選択 ---- */
+.ui-page .notice-search {
+  margin-bottom: 0.5rem !important;
+}
+.ui-page .notice-user-list {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 0 0.4rem;
+}
+.ui-page .notice-user-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.1rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  cursor: pointer;
+}
+.ui-page .notice-user-item:last-child {
+  border-bottom: none;
+}
+.ui-page .notice-user-item input {
+  flex: 0 0 auto;
+  width: auto;
+  margin: 0;
+}
+.ui-page .notice-user-name {
+  font-weight: 700;
+  word-break: break-word;
+}
+.ui-page .notice-user-id {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: #667;
+  word-break: break-all;
+}
+.ui-page .notice-selected-count {
+  margin: 0.4rem 0 0;
+}
+
+/* ---- ボタン（モーダルはドロワーの外にあり、旧UIの .normal-button は効かないため、専用に持つ） ---- */
+.ui-page .notice-btn {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.6rem 0 0;
+  padding: 0.7rem;
+  font-family: "BIZ UDGothic", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  background-color: var(--primary, #3b6fd4);
+  color: #fff;
+}
+.ui-page .notice-btn:disabled {
+  background-color: #dbe0e6;
+  color: #9aa4ae;
+  cursor: default;
+}
+.ui-page .notice-btn.small {
+  display: inline-block;
+  width: auto;
+  margin: 0.3rem 0.4rem 0 0;
+  padding: 0.35rem 0.9rem;
+  font-size: 0.8rem;
+  border-radius: 999px;
+}
+.ui-page .notice-btn.danger {
+  background-color: #d64545;
+}

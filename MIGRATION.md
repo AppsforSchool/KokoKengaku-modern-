@@ -12,7 +12,7 @@
 | CSS | 中身は書き換えず、ビルド時に、ページごと・新旧UIごとに限定（§14-5、`build/scopeCss.ts`） |
 | 検証 | 別リポジトリ `KokoKengaku-modern-staging` で確認してから、本番へ反映（§14-6） |
 | 診断・計測 | すべて移植（§14-7）。ただし通信方式の切り替え `?fs=` と `?cache=` は移さず、**常にロングポーリング・永続キャッシュなし** |
-| APIキーのWorker化 | 移植が終わったあとの別作業（§14-8）。Workerの置き場は保留。それまでは `system_keys/*` を取得して直接呼ぶ現状のまま。呼び出しは `lib/imageUpload.ts`・`lib/push.ts` の1か所にまとめる |
+| APIキーのWorker化 | 移植が終わったあとの別作業（§14-8）。それまでは `system_keys/*` を取得して直接呼ぶ現状のまま。呼び出しは `lib/imageUpload.ts`・`lib/push.ts` の1か所にまとめる。**Workerの置き場は、決まった**：お知らせのために、このリポジトリに、高校見学専用のWorker（`kokokengaku-api`）を新設した（下の「お知らせ」）。APIキーのWorker化をするなら、このWorkerに窓口を足す |
 | 旧URL | リダイレクト用ファイルを、無期限に残す（§14-10）。`public/app.html`・`public/talk.html` |
 | ルート | `#/login`、`#/`、`#/talk/:roomId`、`*`（§14-11） |
 | `users_random` の書き込み | 他のサイト・処理はない（§14-13）。高校見学が書く項目：`name`・`profileText`・`imageUrl`・`unreadCounts.{ID}`・`lastChecked.{ID}`。**書き込みの形は変えない** |
@@ -34,6 +34,7 @@
 - 既存のCSSは書き換えない（`src/styles/new|old/*.css` は、元のファイルのコピー）。
 - `package.json` と `package-lock.json` の両方をコミットする（`npm ci` を使うため）。
 - 秘密のファイル（`.dev.vars`、`key.json`）は、コミットしない。
+- **Worker（`worker/`・`wrangler.toml`・`shared/`）**：`package.json` の `typecheck` は、画面（`tsconfig.json`）とWorker（`worker/tsconfig.json`）の両方を検査する。Workerの公開は、手元から `npm run deploy:worker`（GitHub Actionsは、画面しか公開しない）。サービスアカウントの鍵は、`wrangler secret put FIREBASE_SERVICE_ACCOUNT` で、Workerに入れる（リポジトリには入れない）。
 
 ## CSSの仕組み
 - `src/styles/new/<ページ>.css`・`old/<ページ>.css` は、ビルド時に `:where(html.ui-new .page-<ページ>)` が前に付く。`:where()` なので、**詳細度は元のまま**。
@@ -53,6 +54,7 @@
 | 2a | ルーム一覧（`app.css`・新旧）、プロフィールのモーダル、グループ作成モーダル、ドロワー、個人/グループのタブ、未読数 | 完了（動作確認済み。fix2で、下の2件を修正） |
 | 2b | トーク画面（`talkStyle.css` と旧UI版）。下書き `messageDraft_<ID>`、編集・削除・転送・選択、既読、アンケート、返信ジャンプ、存在しないルームID | 進行中（完了（①〜⑤すべて動作確認済み）） |
 | 2f | 旧URLの互換確認、本番への反映 | **完了**（検証用で確認 → 本番へ切り替え済み。本番での確認項目は、一部のみ報告済み） |
+| 追加 | お知らせ（高校見学専用Worker `kokokengaku-api` ＋ 画面）。T-eachと同じ仕様 | 実装済み（サンドボックスで、型・ビルド・Workerの動き・画面の動きを確認）。**Workerの公開と、実機・本物のFirestoreでの確認は、未** |
 | 3 | 問題投稿 | 未着手 |
 | 4 | 後片付け、APIキーのWorker化 | 未着手 |
 
@@ -132,7 +134,7 @@
 - 今後：ページのCSSで、`body` に背景色を持つものを足す・移すときは、枠（`.ui-page`）が画面の高さを満たしていることを前提にしてよい。画面の外側（スクロールを超えて引っ張ったときの余白）の色は、枠の外なので、変わらない。
 
 ## 管理者が、他のアカウントとして閲覧する（機能の追加。ユーザー指示）
-- 内容：管理者が、ドロワーの「アカウントの切り替え（管理者）」から、他のユーザーを選び、そのアカウントの見え方（トーク一覧、個人トーク・DM、グループ、未読）で、閲覧できる。**既読は付けず、送信などの書き込みは、本当のアカウント（管理者）名義**。
+- 内容：管理者が、ドロワーの「アカウントの切り替え」（管理者だけに出る）から、他のユーザーを選び、そのアカウントの見え方（トーク一覧、個人トーク・DM、グループ、未読）で、閲覧できる。**既読は付けず、送信などの書き込みは、本当のアカウント（管理者）名義**。
 - 実装：`src/features/viewAs/`（`ViewAsProvider`・`ViewAsModal`・`ViewAsSection`・`ViewAsBanner`）、`src/styles/viewAs.css`（既存のCSSは無改変のため、追加分を別ファイルに）、`RoomListPage`・`TalkPage`・`useTalkRoom` の変更、`App.tsx`（閲覧するアカウントが変わったら、画面を作り直す `key`）、`main.tsx`（`ViewAsProvider`）。
 - **誰として見るか（見え方）と、誰として書くか（書き込み）を、分けている**：
   | | 他のアカウント（X）として閲覧中 |
@@ -162,6 +164,24 @@
 - 実装：`src/lib/qrImage.ts`（読み取りと、縮小しながらの再試行：元 → 長辺1600px → 900px）、`src/pages/LoginPage.tsx`、`src/styles/qrImage.css`（既存のCSSは無改変のため、追加分を別ファイルにして、新旧UIごとに範囲を直接書いた）。
 - **既存との違い（意図したもの）**：カメラの起動に失敗したとき、案内は出したうえで、**モーダルを閉じない**（既存は、閉じていた）。カメラのない端末でも、画像から読み取れるようにするため。
 - 確認：サンドボックスでは、擬似の `html5-qrcode` で、画面の動き（カメラの停止、成功・形式違い・見つからない、「もう一度」、読み取り中に閉じる、縮小の再試行、カメラが使えない端末、起動の途中での画像の選択）を確認済み（`browser-test-harness` の `test8.py`）。**実機での、実際のQRの読み取りは、未確認**（ユーザーの端末で確認する）。
+
+## お知らせ（機能の追加。ユーザー指示。T-eachと同じ仕様。サイトごとに独立）
+- 内容：管理者が、利用者へ、お知らせを送る。受け取った人には、**アラートで、一度だけ**表示。ドロワーの「お知らせ」から、過去のお知らせ（自分が受け取ったもの。新しい順、最大100件）を見られる。
+- **T-eachとは、独立**（保存先も、Workerも、別。宛先も既読も、別々）。決定：「案B」。
+- **Worker**：`kokokengaku-api`（`wrangler.toml`、`worker/`、`shared/`）。窓口は、お知らせの5つだけ。認証は、IDトークンの検証と、ドメイン（`appsforschool.com`）の確認。管理者の窓口は、さらに `users_random/{id}.isAdmin === true` をWorkerで確認する。
+  - `POST /api/notices`（自分が受け取った一覧＋`seenAt`）、`/api/notices/seen`（`{ upTo }`。古い記録には戻さない。未来は現在に丸める）、`/api/admin/notices/send`、`/api/admin/notices`（送信済み）、`/api/admin/notices/:id/delete`。
+  - `worker/firestore.ts` は、T-eachのものを写し、**条件が0個の検索には `where` を付けない**ように直した（Firestoreは、空の複合条件を受け付けないため）。
+  - `ALLOWED_ORIGINS` は `https://appsforschool.github.io,http://localhost:5173`。オリジンにはパスが含まれないので、検証用・本番とも、この値で通る。
+- **データ**：`kk_notices/{id}`（`title`・`text`・`audience`（`'all'`｜`'some'`）・`targetIds`・`updateButton`・`createdBy`・`createdAt`）、`kk_notice_seen/{ユーザーID}`（`seenAt`）。**Firestoreのルールには、許可を書かない**（＝画面からは読み書きできない。Workerだけが、サービスアカウントで扱う）。ドキュメントIDは、新しいものほど辞書順で前（`String(9999999999999 - Date.now()).padStart(13,'0') + '-' + 乱数8桁`）。
+- **受信**（`src/lib/notices.ts` の `useNoticeAlerts`。`App.tsx` から1回だけ呼ぶ）：開いたとき／画面に戻ったとき／開いたままなら5分おきに確認。未読（`createdAt > seenAt`）を、古い順に1件ずつアラート（見出しは件名、空なら「お知らせ」、ボタンは「閉じる」）。**閉じたあとに**、`createdAt` をそのまま「見た」として記録（端末の時計は使わない）。新しい方から最大5件。更新ボタンつきは確認の形（「最新バージョンに更新」／「閉じる」）。「更新」を押したら、記録してから、開き直す（`src/lib/reload.ts`：Cache Storageを空にして、`?r=現在時刻` を付けて `location.replace`。`#` 以降はそのまま）。通信できないときは、黙って次の機会に回す。
+  - **他のアカウントとして閲覧している間は、確認も記録もしない**（`viewAsUserId` がある間）。
+  - 別のダイアログが開いているときは、それを上書きしないように、その回は見送る（次の機会に出る）。
+- **画面**（`src/features/notices/`）：`NoticeDrawer.tsx`（ドロワーの欄）、`NoticeModals.tsx`（履歴・送る・送信済み）、`useAllUsers.ts`（宛先の選択と、送信済みの宛先の名前。`users_random` を、番号 `no` 順に取得）。CSSは `src/styles/notices.css`（既存のCSSは無改変のため、追加分を別ファイルにした）。モーダルは、ドロワー（`transform` を持つ）の外、ページの枠 `.ui-page` に、`createPortal` で出す。確認ダイアログ（`z-index: 10000`）が、お知らせの画面（`9990`）より前に出るようにしてある。
+- 送る：件名（省略可・30文字）、本文（必須・1000文字）、宛先（全員／選んだ人。最大500人）、「最新バージョンに更新」ボタンの有無。送る前に確認、送ったあとは完了のアラート。送信済み（件名・日時・本文・宛先・［更新ボタンつき］）は、削除できる（受け取った人の履歴からも消える）。
+- **既存との違い（意図したもの）**：ドロワーの並びを、**上＝誰でも使うもの（プロフィール・通知・お知らせ・ログアウト・新UI）／下＝管理者だけのもの（アカウントの切り替え・お知らせの送信）**にした。管理者の見出しに「（管理者）」は付けない（既存の「アカウントの切り替え（管理者）」も、「アカウントの切り替え」にした）。以前は、アカウントの切り替えが、新UIのスイッチより上にあった。
+- **注意**：`package.json` に、`itty-router`・`wrangler`・`@cloudflare/workers-types` を足した。**`npm install` で `package-lock.json` を更新して、コミットすること**（GitHub Actionsは `npm ci` のため、lockが古いと失敗する）。
+- **公開の手順**（Workerは、手元から。初回だけ）：①`npm install` ②`npx wrangler login` ③`npx wrangler secret put FIREBASE_SERVICE_ACCOUNT`（サービスアカウントの鍵（JSON）の中身を、1行にして貼る。T-eachと同じ鍵でよい）④`npm run deploy:worker`。公開後の呼び出し先：`https://kokokengaku-api.sugaku496.workers.dev`（別の場所で試すときは、環境変数 `VITE_API_BASE`）。その後、画面を、検証用リポジトリへ公開して確認 → 本番へ。
+- 確認：サンドボックスで、型検査（画面・Worker）、`vite build`、`wrangler deploy --dry-run`、**擬似のFirestoreでの、Workerの動き**（権限・入力の検証・宛先・新しい順・「見た」の記録・削除・100件の上限）、**画面の動き**（`browser-test-harness` の `test_notice.py`：アラートが一度だけ・古い順に最大5件・更新ボタン・通信失敗・閲覧中は何もしない・ドロワーの並び・履歴・送る・送信済み・削除・スマホ幅・旧UI）を確認済み。**本物のFirestore・Workerの公開・実機（学校のネットワーク含む）での確認は、未**。
 
 ## ページ間の読み込み（無駄の調査。コードを読んだ結果。実測は未実施）
 
@@ -343,4 +363,5 @@ HTML・CSS・JSの再読み込み、Firebase・認証の初期化、ログイン
 ## 次にやること
 1. （済）2aの動作確認。
 2. 本番での確認項目（旧URL・404・通知・PWA・学校のネットワーク）の、残りの報告。
+2b. お知らせ：Workerの公開（上の手順）→ 検証用で、確認チェックリスト §15 を確認 → 本番へ。
 3. フェーズ3（問題投稿）。別の会話で行う（引き継ぎ文：`引き継ぎプロンプト_フェーズ3以降.md`）。2bは大きいので、①表示と既読 ②送信・返信・画像 ③アンケート ④編集・削除・転送・選択 ⑤メンバー管理、の順に分ける。

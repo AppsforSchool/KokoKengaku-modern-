@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { useViewAs } from './ViewAsProvider'
 import { ViewAsModal } from './ViewAsModal'
 
-// ★ ドロワーの「アカウントの切り替え」欄（管理者のみ）と、アカウントの選択モーダル。
+// ★ ドロワーの「アカウントの切り替え」欄（管理者だけに出る。見出しに「（管理者）」は付けない）と、アカウントの選択モーダル。
 //   選んだら、ドロワーを閉じて、ルーム一覧へ移る（閲覧するアカウントの一覧が、出る）。
 
 interface Props {
@@ -21,7 +21,7 @@ export function ViewAsSection({ myUserId, closeDrawer }: Props) {
 	return (
 		<>
 			<div className="drawer-section" id="view-as-section">
-				<p className="title">アカウントの切り替え（管理者）</p>
+				<p className="title">アカウントの切り替え</p>
 				{viewAsUserId ? (
 					<>
 						<p>

@@ -1,0 +1,14 @@
+# 高校見学（KokoKengaku）専用のWorker。いまの窓口は「お知らせ」だけ（T-each の t-each-api とは別のWorker）。
+# 公開：  npm run deploy:worker
+name = "kokokengaku-api"
+main = "worker/worker.ts"
+compatibility_date = "2025-05-08"
+
+[observability]
+enabled = true
+
+[vars]
+# Firebaseのプロジェクトid（firebaseConfig の projectId と同じ値）。秘密の情報ではない
+FIREBASE_PROJECT_ID = "appsforschool-study"
+# ブラウザからのアクセスを許可する画面のオリジン（カンマ区切り）。オリジンには、パス（/KokoKengaku-modern-/ など）は含まれないため、検証用・本番とも、この1つでよい
+ALLOWED_ORIGINS = "https://appsforschool.github.io,http://localhost:5173"

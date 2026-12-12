@@ -29,6 +29,7 @@ import { createImageGroupTracker, repositionStatusBadges } from '../lib/statusBa
 import { hasActivePrize, resetUserCache, setUserCache, toMillisOrNull } from '../lib/userCache'
 import { useDialog } from '../ui/DialogProvider'
 import { UiSwitchSection } from '../ui/UiSwitchSection'
+import { NoticeAdminSection, NoticeHistoryButton } from '../features/notices/NoticeDrawer'
 import { ViewAsBanner } from '../features/viewAs/ViewAsBanner'
 import { ViewAsSection } from '../features/viewAs/ViewAsSection'
 import { useViewAs } from '../features/viewAs/ViewAsProvider'
@@ -629,12 +630,15 @@ export default function TalkPage({ talkId }: { talkId: string }) {
 							プロフィールをみる
 						</button>
 						<PushButton />
+						<NoticeHistoryButton closeDrawer={closeDrawer} />
 						<button id="logout-button" className="logout-button normal-button" onClick={() => void handleLogout()}>
 							ログアウト
 						</button>
 					</div>
-					{meIsAdmin && <ViewAsSection myUserId={myUserId} closeDrawer={closeDrawer} />}
 					<UiSwitchSection />
+					{/* ここから下は、管理者だけが使うもの（上の「誰でも使えるもの」との間は、各欄の下線が、区切りになる） */}
+					{meIsAdmin && <ViewAsSection myUserId={myUserId} closeDrawer={closeDrawer} />}
+					{meIsAdmin && <NoticeAdminSection closeDrawer={closeDrawer} />}
 				</div>
 			</div>
 
