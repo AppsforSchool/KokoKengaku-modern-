@@ -13,6 +13,7 @@ import './old/app.css'
 import './new/talk.css'
 import './old/talk.css'
 import './imageViewer.css' // 【SPAで追加した機能】画像ビューアー（画面いっぱいに表示。拡大・縮小）
+import './siteLinks.css' // 【SPAで追加した機能】「T-eachはこちらから →」バナー（問題投稿のバナーと同じ見た目。既存のCSSは無改変のため、分けてある）
 import './notices.css' // 【SPAで追加した機能】お知らせ（履歴・送信・送信済み。既存のCSSは、無改変のため、分けてある）
 import './pollMulti.css' // 【SPAで追加した機能】アンケートの複数選択（既存のCSSは、無改変のため、分けてある）
 import './uiSwitch.css'

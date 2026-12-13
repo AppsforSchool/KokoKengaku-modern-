@@ -1,0 +1,46 @@
+/* ★ 「T-eachはこちらから →」バナー（【SPAで追加】）のスタイル。
+   既存の「問題投稿サイトはこちらから →」（#problem-posting-banner）と、同じ見た目にする。
+   既存のCSSは、そのIDで書かれていて、無改変のため、同じ値を、#t-each-banner 用に、新旧UIごとに、ここへ写した。
+   ルーム一覧にだけ出す（トーク画面には、出さない）。問題投稿のバナーの、すぐ下に並ぶ。 */
+
+/* ---- 新UI・ルーム一覧（new/app.css の #problem-posting-banner と同じ） ---- */
+html.ui-new .ui-page.page-app #t-each-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  max-width: 560px;
+  box-sizing: border-box;
+  margin: -0.65rem auto 1.25rem; /* 上のバナーの下の余白（1.25rem）を詰めて、バナー同士の間を、0.6rem ほどにする */
+  padding: 0.75rem 1rem;
+  background-color: rgba(0, 122, 183, 0.08);
+  border: 1px solid rgba(0, 122, 183, 0.25);
+  border-radius: var(--radius-md);
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  transition: background-color 0.2s var(--ease);
+}
+html.ui-new .ui-page.page-app #t-each-banner:hover {
+  background-color: rgba(0, 122, 183, 0.14);
+}
+
+/* ---- 旧UI・ルーム一覧（old/app.css の #problem-posting-banner と同じ） ---- */
+html.ui-old .ui-page.page-app #t-each-banner {
+  display: block;
+  margin-bottom: 1rem;
+  padding: 0.6rem 1rem;
+  background-color: #f5fafd;
+  border: 2px solid #eee;
+  border-radius: 8px;
+  color: var(--primary);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: border-color 0.3s ease;
+}
+html.ui-old .ui-page.page-app #t-each-banner:hover {
+  border-color: var(--primary);
+}

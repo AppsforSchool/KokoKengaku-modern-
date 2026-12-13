@@ -183,6 +183,12 @@
 - **公開の手順**（Workerは、手元から。初回だけ）：①`npm install` ②`npx wrangler login` ③`npx wrangler secret put FIREBASE_SERVICE_ACCOUNT`（サービスアカウントの鍵（JSON）の中身を、1行にして貼る。T-eachと同じ鍵でよい）④`npm run deploy:worker`。公開後の呼び出し先：`https://kokokengaku-api.sugaku496.workers.dev`（別の場所で試すときは、環境変数 `VITE_API_BASE`）。その後、画面を、検証用リポジトリへ公開して確認 → 本番へ。
 - 確認：サンドボックスで、型検査（画面・Worker）、`vite build`、`wrangler deploy --dry-run`、**擬似のFirestoreでの、Workerの動き**（権限・入力の検証・宛先・新しい順・「見た」の記録・削除・100件の上限）、**画面の動き**（`browser-test-harness` の `test_notice.py`：アラートが一度だけ・古い順に最大5件・更新ボタン・通信失敗・閲覧中は何もしない・ドロワーの並び・履歴・送る・送信済み・削除・スマホ幅・旧UI）を確認済み。**本物のFirestore・Workerの公開・実機（学校のネットワーク含む）での確認は、未**。
 
+## 「T-eachはこちらから →」のリンク（機能の追加。ユーザー指示）
+- 内容：ルーム一覧の「問題投稿サイトはこちらから →」のバナーの、**すぐ下**に、T-each（`https://appsforschool.github.io/T-each/#/`）へのバナーを足した（別タブで開く）。
+- **場所は、ルーム一覧（`RoomListPage.tsx`）だけ**。トーク画面（問題投稿のトーク）には、出さない（一度足したが、ユーザー指示で削除した。`TalkPage.tsx` は、この機能について、元のまま）。
+- 見た目：問題投稿のバナーと同じ。既存のCSSは `#problem-posting-banner` のIDで書かれていて、無改変のため、同じ値を `#t-each-banner` 用に、`src/styles/siteLinks.css` へ写した（新UI・旧UIの2通り）。新UIでは、バナー同士の間を詰めるため、上の余白を負の値にしている。
+- 確認：サンドボックスで、新UI・旧UIの、表示・リンク先・別タブ・「すぐ下」・見た目が、問題投稿のバナーと同じであること、トーク画面には出ないことを確認済み（`browser-test-harness` の `test_banner.py`）。**実機での確認は、未**。
+
 ## ページ間の読み込み（無駄の調査。コードを読んだ結果。実測は未実施）
 
 ### SPAで、なくなったもの

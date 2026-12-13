@@ -480,6 +480,11 @@ export default function RoomListPage() {
 						問題投稿サイトはこちらから →
 					</a>
 
+					{/* 【SPAで追加】T-eachへのリンク（問題投稿のバナーと同じ作り・同じ見た目。その、すぐ下） */}
+					<a id="t-each-banner" href="https://appsforschool.github.io/T-each/#/" target="_blank" rel="noopener noreferrer">
+						T-eachはこちらから →
+					</a>
+
 					{/* 個人 / グループ 切替UI（iOS風のセグメントコントロール） */}
 					<div id="talk-tab-control" className="segmented-control" role="tablist" data-active={tab}>
 						<span className="segmented-thumb"></span>
