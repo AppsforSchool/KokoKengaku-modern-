@@ -4,6 +4,7 @@ import { LIMITS } from '../../../shared/limits'
 import type { NoticeItem, NoticeListResult, SentNoticeItem } from '../../../shared/types'
 import { Avatar } from '../../components/Avatar'
 import { ApiError, apiFetch, postJson } from '../../lib/api'
+import { showNotice } from '../../lib/notices'
 import { reloadLatest } from '../../lib/reload'
 import { useDialog } from '../../ui/DialogProvider'
 import { useAllUsers } from './useAllUsers'
@@ -38,6 +39,7 @@ function NoticeModal({ id, title, onClose, children }: { id: string; title: stri
 	)
 }
 
+/** 送信済みの一覧の1件（件名・日時・本文。宛先などは extra で足す） */
 function NoticeRow({ item, extra }: { item: NoticeItem; extra?: ReactNode }) {
 	return (
 		<div className="notice-row">
@@ -46,18 +48,18 @@ function NoticeRow({ item, extra }: { item: NoticeItem; extra?: ReactNode }) {
 				<span className="notice-muted">{fmt(item.createdAt)}</span>
 			</div>
 			<p className="notice-row-text">{item.text}</p>
-			{item.updateButton && (
-				<button className="notice-btn small" onClick={() => void reloadLatest()}>
-					最新バージョンに更新
-				</button>
-			)}
 			{extra}
 		</div>
 	)
 }
 
-/** 過去のお知らせ（自分が受け取ったもの）。新しい順。 */
+/**
+ * 過去のお知らせ（自分が受け取ったもの。新しい順、最大100件）。
+ * 各行には、件名と日時だけを出す（本文は出さない）。行を押すと、アラートで、もう一度表示する。
+ * ここから開き直しても、「見た」の記録は変えない。更新ボタンつきのものは、更新／閉じるの形で出る（更新を押すと、開き直す）。
+ */
 export function NoticeListModal({ onClose }: { onClose: () => void }) {
+	const dialog = useDialog()
 	const [items, setItems] = useState<NoticeItem[] | null>(null)
 	const [error, setError] = useState<string | null>(null)
 
@@ -67,12 +69,21 @@ export function NoticeListModal({ onClose }: { onClose: () => void }) {
 			.catch((e) => setError(e instanceof ApiError ? e.message : '読み込めませんでした'))
 	}, [])
 
+	const reopen = async (n: NoticeItem) => {
+		if (await showNotice(dialog, n)) await reloadLatest()
+	}
+
 	return (
 		<NoticeModal id="notice-list-modal" title="お知らせ" onClose={onClose}>
 			{error && <p className="notice-error">{error}</p>}
 			{!error && items === null && <p className="notice-muted">読み込み中...</p>}
 			{items && items.length === 0 && <p className="notice-muted">お知らせは、まだありません。</p>}
-			{items?.map((n) => <NoticeRow key={n.id} item={n} />)}
+			{items?.map((n) => (
+				<button key={n.id} type="button" className="notice-list-row" onClick={() => void reopen(n)}>
+					<b className="notice-row-title">{n.title || 'お知らせ'}</b>
+					<span className="notice-muted">{fmt(n.createdAt)}</span>
+				</button>
+			))}
 		</NoticeModal>
 	)
 }

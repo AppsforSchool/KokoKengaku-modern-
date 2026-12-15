@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { LIMITS } from '../../shared/limits'
-import type { NoticeListResult } from '../../shared/types'
+import type { NoticeItem, NoticeListResult } from '../../shared/types'
 import { useAuth } from '../auth/AuthProvider'
 import { useViewAs } from '../features/viewAs/ViewAsProvider'
 import { useDialog } from '../ui/DialogProvider'
@@ -18,6 +18,20 @@ import { reloadLatest } from './reload'
 
 type DialogApi = ReturnType<typeof useDialog>
 
+/**
+ * お知らせを、アラートで1件出す。自動表示と、一覧からの再表示の、両方で使う。
+ * 通常は「閉じる」だけ。「最新バージョンに更新」つきは、確認の形（更新／閉じる）。
+ * 戻り値：「最新バージョンに更新」が押されたとき true。
+ */
+export async function showNotice(dialog: DialogApi, n: NoticeItem): Promise<boolean> {
+	const title = n.title || 'お知らせ'
+	if (n.updateButton) {
+		return dialog.confirm(n.text, { title, okText: '最新バージョンに更新', cancelText: '閉じる' })
+	}
+	await dialog.alert(n.text, { title, okText: '閉じる' })
+	return false
+}
+
 let running = false
 
 /** 別のダイアログが、すでに開いているか（開いていたら、それを上書きしないように、今回は見送る） */
@@ -33,13 +47,7 @@ async function checkNotices(dialog: DialogApi, isViewing: () => boolean): Promis
 
 		for (const n of unseen) {
 			if (isViewing() || isDialogOpen()) return
-			const title = n.title || 'お知らせ'
-			let update = false
-			if (n.updateButton) {
-				update = await dialog.confirm(n.text, { title, okText: '最新バージョンに更新', cancelText: '閉じる' })
-			} else {
-				await dialog.alert(n.text, { title, okText: '閉じる' })
-			}
+			const update = await showNotice(dialog, n)
 			if (isViewing()) return // 閲覧が始まっていたら、記録しない
 			try {
 				await apiFetch('/api/notices/seen', postJson({ upTo: n.createdAt }))

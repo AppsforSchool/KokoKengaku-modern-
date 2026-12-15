@@ -53,6 +53,36 @@
   word-break: break-word;
 }
 
+/* ---- 履歴（件名と日時だけの行。押すと、アラートで、もう一度表示する） ---- */
+.ui-page .notice-list-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.6rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0.85rem 0.2rem;
+  font-family: "BIZ UDGothic", sans-serif;
+  font-size: 0.9rem;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 0;
+}
+.ui-page .notice-list-row:last-child {
+  border-bottom: none;
+}
+.ui-page .notice-list-row:active {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+.ui-page .notice-list-row .notice-muted {
+  flex: 0 0 auto;
+}
+
 /* ---- 入力 ---- */
 .ui-page .notice-field {
   display: block;
